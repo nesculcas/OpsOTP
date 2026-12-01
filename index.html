@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpsOTP by Wingz: airline on-time performance</title>
+<meta name="description" content="OpsOTP by Wingz predicts which airline delays will travel through the day and puts a governed recommendation in front of the right person while there is still time to act.">
+<meta name="theme-color" content="#231F20">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpsOTP by Wingz">
+<meta property="og:title" content="OpsOTP by Wingz: airline on-time performance">
+<meta property="og:description" content="OpsOTP by Wingz predicts which airline delays will travel through the day and puts a governed recommendation in front of the right person while there is still time to act.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-grade product site for a work audience (VP Ops, OCC, airline IT, SI partners)
+   IDEA an OCC departure board and one aircraft's rotation: delay as a chain you can watch travel
+   PICTURE hero: live rotation strip of one tail, report-only day vs OpsOTP day
+   COLOUR Wingz kit: white, black #231F20 bands, cyan #00AEEF leads, grey #8A8A8D; delay drawn in black hatch
+   TYPE Avenir (Nunito Sans fallback) 900 display + 400 text
+   LAYOUT black hero band, title across the top, the rotation strip full width under it, figures in a row */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141213);--ink:light-dark(#231F20,#f3f3f4);--ink2:light-dark(#55565A,#b9babd);
+--soft:light-dark(#F2F4F6,#1d1b1c);--line:light-dark(#D5D8DC,#353334);--chip:light-dark(#E6F7FD,#0f2a35);
+--cyan:#00AEEF;--cyanink:light-dark(#0078a8,#4fcaf6);--grey:#8A8A8D;--black:#231F20;--late:light-dark(#231F20,#e9e9ea);--lg:light-dark(#8A8A8D,#ffffff);--lc:light-dark(#00AEEF,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Avenir,'Avenir Next','Nunito Sans',Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(30px,4.2vw,46px);max-width:20ch}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--ink2);max-width:62ch;margin-top:16px}
+.kick{color:var(--cyanink);font-weight:800;font-size:15px;margin-bottom:12px}
+.dark{background:var(--black);color:#fff;--ink2:#c9cacc;--line:#3c3a3b;--soft:#2c2a2b;--cyanink:#4fcaf6}
+.soft{background:var(--soft)}
+.nowrap{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+/* logo */
+.logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{height:30px;width:auto}
+.lc{fill:var(--lc)}.lg{fill:var(--lg)}
+.dark .lc,.dark .lg,footer .lc,footer .lg{fill:#fff}
+.prod{font-weight:900;font-size:21px;letter-spacing:-.02em;border-left:1px solid var(--line);padding-left:12px}
+.prod b{color:var(--cyan)}
+/* nav */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.nav{display:flex;align-items:center;gap:20px;padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.nav nav{display:flex;gap:18px;margin-left:auto;font-size:15px;font-weight:600}
+.nav nav a{text-decoration:none;color:var(--ink2)}
+.nav nav a:hover{color:var(--cyanink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:2px;border:2px solid var(--cyan);background:var(--cyan);color:#fff;font:800 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#0098d2;border-color:#0098d2}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media(max-width:1000px){.nav nav{display:none}}
+@media(max-width:420px){.prod{display:none}}
+/* hero */
+.hero{padding-top:clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(40px,6.4vw,78px);max-width:14ch}
+.hero h1 span{color:var(--cyan)}
+.herotop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end}
+.hook{display:inline-block;background:#fff;color:var(--black);font-weight:900;font-size:clamp(17px,1.8vw,21px);padding:8px 14px;margin-top:22px}
+.hook b{color:#0078a8}
+.herotop .lead{margin-top:0}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+@media(max-width:860px){.herotop{grid-template-columns:minmax(0,1fr);gap:20px}}
+/* rotation strip */
+.rot{margin-top:44px;border:1px solid var(--line);background:#1b191a;padding:20px}
+.rothead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rothead p{font-size:14px;color:#c9cacc}
+.seg{display:inline-flex;border:1px solid #4a4849}
+.seg button{min-height:44px;padding:0 16px;background:transparent;color:#d8d8da;border:0;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cyan);color:#fff}
+.axis,.leg{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:14px;align-items:center}
+.axis{font-size:13px;color:#9a9b9e;margin-bottom:6px}
+.ticks{position:relative;height:18px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.leg{padding-block:9px;border-top:1px solid #333132}
+.leg .id{font-size:14px;color:#d8d8da;line-height:1.25}
+.leg .id b{color:#fff;font-size:16px}
+.track{position:relative;height:30px}
+.track .sch{position:absolute;top:4px;height:22px;border:1.5px dashed #6d6b6c}
+.track .late{position:absolute;top:4px;height:22px;background:repeating-linear-gradient(135deg,#f3f3f4 0 3px,#8A8A8D 3px 6px);transition:left .9s ease,width .9s ease}
+.track .blk{position:absolute;top:4px;height:22px;background:#fff;transition:left .9s ease}
+.on .track .blk{background:var(--cyan)}
+.track .act{position:absolute;top:-4px;height:38px;border-left:2px solid var(--cyan);opacity:0;transition:opacity .5s}
+.on .track .act{opacity:1}
+.track .act i{position:absolute;left:6px;top:-2px;font:700 12px inherit;font-style:normal;color:var(--cyan);white-space:nowrap;background:#1b191a;padding:0 4px}
+.dv{font-weight:900;font-size:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dv.ok{color:var(--cyan)}
+.rotfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px solid #4a4849}
+.verdict{font-size:clamp(20px,2.4vw,28px);font-weight:900;letter-spacing:-.01em}
+.verdict span{color:var(--cyan)}
+.rotfoot small{color:#9a9b9e;font-size:13px}
+@media(max-width:700px){.axis,.leg{grid-template-columns:76px minmax(0,1fr) 52px;gap:8px}.leg .id span{display:none}.dv{font-size:17px}.rot{padding:14px}.ticks span:nth-child(even){display:none}.track .act i{display:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px;margin-top:40px}
+.stats b{display:block;font-size:clamp(32px,3.6vw,44px);font-weight:900;color:var(--cyan);letter-spacing:-.02em;line-height:1.1}
+.stats p{font-size:14px;color:#c9cacc;margin-top:4px;max-width:28ch}
+.srcnote{font-size:13px;color:#9a9b9e;margin-top:18px}
+/* problem */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.gap{display:grid;gap:22px;margin-top:28px}
+.gap div{border-left:3px solid var(--cyan);padding-left:16px}
+.gap b{display:block;font-size:18px;margin-bottom:4px}
+.gap p{color:var(--ink2)}
+.hub{border:1px solid var(--line)}
+.hub h3{padding:16px 18px;border-bottom:1px solid var(--line);font-size:17px}
+.hubrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.hubrow .bar{height:10px;background:var(--soft);position:relative;margin-top:8px}
+.hubrow .bar i{position:absolute;inset:0 auto 0 0;background:var(--late)}
+.hubrow .bar s{position:absolute;top:-4px;height:18px;border-left:2px solid var(--cyan)}
+.hubrow .v{font-size:26px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.hubrow small{display:block;color:var(--ink2);font-size:13px}
+.hub .note{padding:12px 18px;font-size:13px;color:var(--ink2)}
+.cmp{margin-top:56px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:14px;color:var(--ink2);font-weight:800;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:800}
+td.us{color:var(--cyanink);font-weight:700}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--ink2);font-weight:600}.stack td:first-child::before{content:none}}
+/* flow */
+.flow{margin-top:40px;border:1px solid var(--line);background:var(--bg)}
+.stations{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:28px 12px 22px}
+.stations::before{content:"";position:absolute;left:10%;right:10%;top:52px;height:3px;background:var(--line)}
+.st{position:relative;text-align:center;padding:0 6px}
+.st .dot{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;position:relative;z-index:1;transition:border-color .3s,background .3s}
+.st .dot svg{width:24px;height:24px;stroke:var(--ink2);fill:none;stroke-width:1.8}
+.st.on .dot{border-color:var(--cyan);background:var(--cyan)}
+.st.on .dot svg{stroke:#fff}
+.st b{display:block;font-size:16px}
+.st small{display:block;font-size:13px;color:var(--ink2);line-height:1.35;margin-top:4px}
+.token{position:absolute;top:44px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 6px color-mix(in srgb,var(--cyan) 25%,transparent);transition:left .7s ease;z-index:2}
+@media(max-width:700px){.st small{display:none}.st b{font-size:13px}.st .dot{width:40px;height:40px}.stations::before{top:46px}.token{top:38px}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.step{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start}
+.step:hover{background:var(--soft)}
+.step:nth-child(4n){border-right:0}
+.step .t{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.step b{display:block;font-size:17px;margin:2px 0 4px}
+.step p{font-size:14px;color:var(--ink2);line-height:1.45}
+.step[aria-current=true]{background:var(--chip)}
+.step[aria-current=true] b{color:var(--cyanink)}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(4n){border-right:1px solid var(--line)}.step:nth-child(2n){border-right:0}}
+.flowbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 18px}
+.flowbar p{font-size:14px;color:var(--ink2)}
+.flowbar button{min-height:44px}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:28px;margin-top:44px}
+.principles b{display:block;font-size:18px;margin-bottom:6px}
+.principles p{color:var(--ink2);font-size:15px}
+.principles div{border-top:3px solid var(--cyan);padding-top:14px}
+/* day sim */
+.day{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;border:1px solid var(--line)}
+@media(max-width:860px){.day{grid-template-columns:minmax(0,1fr)}}
+.events{border-right:1px solid var(--line)}
+@media(max-width:860px){.events{border-right:0;border-bottom:1px solid var(--line)}}
+.dayline{position:relative;height:56px;margin:18px 18px 4px;border-bottom:2px solid var(--line)}
+.dayline span{position:absolute;bottom:-24px;font-size:12px;color:var(--ink2);transform:translateX(-50%)}
+.dayline i{position:absolute;bottom:-7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--late)}
+.dayline i.sel{background:var(--cyan);box-shadow:0 0 0 5px color-mix(in srgb,var(--cyan) 30%,transparent)}
+.ev:hover{background:var(--soft)}
+.ev{all:unset;box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 18px;border-top:1px solid var(--line);cursor:pointer}
+.events .first{margin-top:28px}
+.ev .tm{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+.ev b{display:block;font-size:16px}
+.ev small{color:var(--ink2);font-size:13px}
+.ev .code{font-size:13px;border:1px solid var(--line);padding:2px 8px;white-space:nowrap;color:var(--ink2)}
+.ev[aria-current=true]{background:var(--chip)}
+.ev[aria-current=true] .tm{color:var(--cyanink)}
+.card{padding:22px 24px;display:grid;gap:16px;align-content:start}
+.card .who{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;background:var(--soft);border:1px solid var(--line)}
+.tag.c{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.card h3{font-size:24px}
+.card dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 16px;font-size:15px}
+.card dt{color:var(--ink2);font-weight:700}
+.card dd{margin:0}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line)}
+.opt .meter{height:6px;background:var(--soft);margin-top:6px}
+.opt .meter i{display:block;height:100%;background:var(--cyan)}
+.opt em{font-style:normal;font-weight:800;font-size:13px;color:var(--ink2);white-space:nowrap}
+.opt.best{border-color:var(--cyan)}
+.decide{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.decide .btn.ghost{color:var(--ink)}
+.outcome{padding:12px 14px;background:var(--chip);border-left:3px solid var(--cyan);font-size:15px}
+.disclaim{font-size:13px;color:var(--ink2);margin-top:14px}
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:40px;border-top:2px solid var(--ink)}
+.agents div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.agents div+div{padding-left:18px;border-left:1px solid var(--line)}
+.agents b{font-size:18px;display:block}
+.agents p{font-size:14px;color:var(--ink2);margin:6px 0 12px}
+.agents span{font-size:13px;font-weight:800;color:var(--cyanink)}
+@media(max-width:1000px){.agents{grid-template-columns:repeat(2,minmax(0,1fr))}.agents div,.agents div+div{padding:16px 16px 16px 0;border-left:0}}
+@media(max-width:520px){.agents{grid-template-columns:minmax(0,1fr)}}
+/* benefits */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.roles div{background:var(--bg);padding:22px}
+.roles small{display:block;font-weight:800;color:var(--cyanink);font-size:14px;margin-bottom:6px}
+.roles b{display:block;font-size:19px;line-height:1.25;margin-bottom:8px}
+.roles p{font-size:15px;color:var(--ink2)}
+@media(max-width:900px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.roles{grid-template-columns:minmax(0,1fr)}}
+.calc{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line)}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.ctrl{padding:24px;display:grid;gap:20px;align-content:start;border-right:1px solid var(--line)}
+@media(max-width:860px){.ctrl{border-right:0;border-bottom:1px solid var(--line)}}
+.ctrl label{display:grid;gap:8px;font-weight:700;font-size:15px}
+.ctrl label span{display:flex;justify-content:space-between;gap:8px}
+.ctrl output{font-weight:900;color:var(--cyanink);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--cyan);margin-top:-10px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--cyan)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--cyan);border:3px solid var(--bg)}
+.res{padding:24px;display:grid;gap:18px;align-content:start;background:var(--black);color:#fff}
+.res .big{font-size:clamp(44px,6vw,72px);font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--cyan);font-variant-numeric:tabular-nums}
+.res p{color:#c9cacc;font-size:15px}
+.res .bars{display:grid;gap:10px}
+.res .bars div{display:grid;grid-template-columns:112px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:14px}
+.res .bars i{display:block;height:14px;background:#5c5a5b;transition:width .4s}
+.res .bars .hi i{background:var(--cyan)}
+.res .bars b{text-align:right;font-variant-numeric:tabular-nums}
+.res small{color:#9a9b9e;font-size:13px}
+/* compliance */
+.comp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.comp div{background:var(--bg);padding:22px}
+@media(max-width:900px){.comp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.comp{grid-template-columns:minmax(0,1fr)}}
+.comp small{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.comp b{display:block;font-size:18px;margin-bottom:8px}
+.comp p{font-size:15px;color:var(--ink2)}
+.govline{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px 28px;margin-top:36px}
+.govline p{padding-left:30px;position:relative;font-weight:600}
+.govline p::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:3px solid var(--cyan);border-radius:50%}
+.legalnote{margin-top:28px;font-size:14px;color:var(--ink2);max-width:80ch}
+/* ecosystem */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{font-size:14px;font-weight:600;padding:7px 12px;border:1px solid var(--line);background:var(--bg)}
+/* partners */
+.pways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+@media(max-width:860px){.pways{grid-template-columns:minmax(0,1fr)}}
+.pways div{border-top:3px solid var(--cyan);padding-top:16px}
+.pways b{display:block;font-size:20px;margin-bottom:8px}
+.pways p{color:var(--ink2)}
+.plist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:44px}
+@media(max-width:760px){.plist{grid-template-columns:minmax(0,1fr)}}
+.plist h3{margin-bottom:12px}
+ul.ticks2{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.ticks2 li{padding-left:28px;position:relative;color:var(--ink2)}
+ul.ticks2 li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:3px solid var(--cyan);border-bottom:3px solid var(--cyan);transform:rotate(-45deg)}
+/* pilot */
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px}
+.phases div{padding:22px 22px 22px 0;border-top:6px solid var(--grey)}
+.phases div:nth-child(2){border-top-color:#58cdf5}
+.phases div:nth-child(3){border-top-color:var(--cyan)}
+.phases div+div{padding-left:22px}
+.phases small{font-weight:800;color:var(--ink2);font-size:14px}
+.phases b{display:block;font-size:22px;margin:4px 0 8px}
+.phases p{color:var(--ink2);font-size:15px}
+@media(max-width:760px){.phases{grid-template-columns:minmax(0,1fr)}.phases div,.phases div+div{padding:16px 0}}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:16px 0}
+details summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details summary::after{content:"+";color:var(--cyan);font-size:24px;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--ink2);margin-top:10px;max-width:75ch}
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+form .full{grid-column:1/-1}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}}
+form label{display:grid;gap:6px;font-size:14px;font-weight:700;color:#d8d8da}
+form input,form select,form textarea{font:16px/1.4 inherit;font-family:inherit;padding:11px 12px;border:1px solid #5c5a5b;background:#2c2a2b;color:#fff;border-radius:2px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.aud{display:flex;flex-wrap:wrap;gap:8px}
+.aud label{display:flex;align-items:center;gap:8px;border:1px solid #5c5a5b;padding:10px 14px;cursor:pointer;font-weight:700;color:#fff}
+.aud input{width:auto;padding:0;accent-color:var(--cyan)}
+.sent{padding:16px;border-left:3px solid var(--cyan);background:#2c2a2b;color:#fff;font-size:15px}
+.direct{margin-top:24px;font-size:15px;color:#c9cacc}
+.direct b{color:#fff;display:block;font-size:18px}
+footer{background:#121011;color:#b9babd;font-size:13px}
+footer .wrap{display:grid;gap:18px}
+footer .frow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer .logo svg{height:26px}
+footer p{max-width:110ch}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* header tools: language and theme */
+.tools{display:flex;align-items:center;gap:8px}
+.lang{display:inline-flex;border:1px solid var(--line)}
+.lang button{min-width:40px;min-height:40px;padding:0 8px;background:transparent;border:0;color:var(--ink2);font:800 14px inherit;font-family:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.themebtn{width:42px;height:42px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;padding:0}
+.themebtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;grid-area:1/1}
+.themebtn[data-th=light] .sun,.themebtn[data-th=dark] .moon{display:none}
+.lang button:hover,.themebtn:hover{color:var(--cyanink)}
+.navcta .s{display:none}
+@media(max-width:1000px){.tools{margin-left:auto}}
+@media(max-width:560px){.prod{display:none}.navcta{padding:0 14px}.navcta .l{display:none}.navcta .s{display:inline}.nav{gap:10px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wingz" viewBox="385 91 198 74"><path class="lc" d="M 397.003906 163.121094 L 434.792969 98.894531 L 434.792969 93.214844 C 434.074219 93.394531 433.417969 93.84375 432.992188 94.5625 L 395.097656 158.851562 C 394.074219 160.589844 395.125 162.71875 397.003906 163.121094 "/><path class="lc" d="M 434.792969 113.429688 L 434.792969 106.277344 L 401.304688 163.195312 L 405.511719 163.195312 Z M 434.792969 113.429688 "/><path class="lc" d="M 409.855469 163.195312 L 412.34375 163.195312 C 413.390625 163.195312 414.363281 162.644531 414.890625 161.753906 L 434.792969 127.996094 L 434.792969 120.8125 Z M 409.855469 163.195312 "/><path class="lc" d="M 474.710938 163.121094 L 436.921875 98.894531 L 436.921875 93.214844 C 437.640625 93.394531 438.296875 93.84375 438.722656 94.5625 L 476.617188 158.851562 C 477.640625 160.589844 476.589844 162.71875 474.710938 163.121094 "/><path class="lc" d="M 436.921875 113.429688 L 436.921875 106.277344 L 470.410156 163.195312 L 466.203125 163.195312 Z M 436.921875 113.429688 "/><path class="lc" d="M 461.859375 163.195312 L 459.375 163.195312 C 458.324219 163.195312 457.351562 162.644531 456.824219 161.753906 L 436.921875 127.996094 L 436.921875 120.8125 Z M 461.859375 163.195312 "/><path class="lg" d="M 416.742188 117.898438 L 407.640625 102.40625 C 407.148438 101.570312 406.242188 101.058594 405.261719 101.058594 L 402.566406 101.058594 L 414.6875 121.386719 Z M 416.742188 117.898438 "/><path class="lg" d="M 412.519531 125.0625 L 398.207031 101.058594 L 393.984375 101.058594 L 410.421875 128.625 Z M 412.519531 125.0625 "/><path class="lg" d="M 408.253906 132.300781 L 389.636719 101.078125 C 387.707031 101.285156 386.5625 103.394531 387.566406 105.101562 L 405.898438 136.296875 Z M 408.253906 132.300781 "/><path class="lg" d="M 454.972656 117.898438 L 464.074219 102.40625 C 464.566406 101.570312 465.472656 101.058594 466.453125 101.058594 L 469.148438 101.058594 L 457.027344 121.386719 Z M 454.972656 117.898438 "/><path class="lg" d="M 459.195312 125.0625 L 473.507812 101.058594 L 477.730469 101.058594 L 461.292969 128.625 Z M 459.195312 125.0625 "/><path class="lg" d="M 463.460938 132.300781 L 482.078125 101.078125 C 484.007812 101.285156 485.152344 103.394531 484.148438 105.101562 L 465.816406 136.296875 Z M 463.460938 132.300781 "/><path class="lg" d="M 556.601562 135.179688 C 551.019531 135.179688 546.648438 130.976562 546.648438 125.609375 C 546.648438 120.125 550.800781 116.144531 556.519531 116.144531 C 557.816406 116.144531 559.339844 116.308594 560.3125 116.554688 C 561.15625 116.78125 561.597656 116.988281 562.582031 117.523438 L 563.042969 117.777344 L 561.742188 120.585938 L 561.199219 120.285156 C 560.882812 120.113281 560.644531 119.996094 560.457031 119.90625 L 560.289062 119.824219 C 559.34375 119.4375 558.039062 119.207031 556.734375 119.207031 C 554.433594 119.207031 552.984375 119.785156 551.730469 121.210938 C 550.703125 122.390625 550.136719 123.898438 550.136719 125.453125 C 550.136719 129.3125 553.113281 132.117188 557.214844 132.117188 C 557.949219 132.117188 558.484375 132.058594 559.546875 131.851562 L 559.546875 125.988281 L 562.875 125.988281 L 562.875 134.007812 L 562.507812 134.148438 C 561.890625 134.378906 561.441406 134.511719 561.175781 134.582031 C 560 134.941406 558.195312 135.179688 556.601562 135.179688 M 505.046875 135.179688 L 502.269531 128.015625 L 499.464844 135.179688 L 497.507812 135.179688 L 490.027344 116.433594 L 493.605469 116.433594 L 498.601562 129.671875 L 500.753906 124.167969 L 497.765625 116.433594 L 500.984375 116.433594 L 502.355469 119.957031 L 503.742188 116.433594 L 506.78125 116.433594 L 503.867188 123.855469 L 506.117188 129.617188 L 510.902344 116.433594 L 514.285156 116.433594 L 507.199219 135.179688 Z M 538.8125 134.996094 L 529.992188 121.59375 L 529.992188 134.835938 L 526.664062 134.835938 L 526.664062 116.433594 L 530.398438 116.433594 L 538.894531 129.277344 L 538.894531 116.433594 L 542.226562 116.433594 L 542.226562 134.996094 Z M 566.632812 134.835938 L 566.632812 133.105469 L 576.296875 119.363281 L 566.632812 119.363281 L 566.632812 116.433594 L 580.941406 116.433594 L 580.941406 118.324219 L 571.285156 131.90625 L 581.421875 131.90625 L 581.421875 134.835938 Z M 517.339844 116.433594 L 520.667969 116.433594 L 520.667969 134.839844 L 517.339844 134.839844 Z M 517.339844 116.433594 "/></symbol></svg>
+
+<header>
+ <div class="nav">
+  <a class="logo" href="#top" data-ta="a_home"><svg viewBox="0 0 198 74" aria-hidden="true"><use href="#wingz"/></svg><span class="prod">Ops<b>OTP</b></span></a>
+  <nav data-ta="a_sections"><a href="#problem" data-t="n_why"></a><a href="#how" data-t="n_how"></a><a href="#day" data-t="n_sim"></a><a href="#benefits" data-t="n_ben"></a><a href="#compliance" data-t="n_comp"></a><a href="#partners" data-t="n_part"></a><a href="#pilot" data-t="n_pilot"></a></nav>
+  <div class="tools">
+   <div class="lang" role="group" data-ta="a_lang"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="pt" lang="pt-PT">PT</button></div>
+   <button type="button" class="themebtn" id="themebtn"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  </div>
+  <a class="btn navcta" href="#contact"><span class="l" data-t="nav_cta"></span><span class="s" data-t="nav_cta_s"></span></a>
+ </div>
+</header>
+
+<main id="top">
+<section class="band dark hero">
+ <div class="wrap">
+  <div class="herotop">
+   <div>
+    <p class="kick" data-t="h_kick"></p>
+    <h1 data-t="h_h1"></h1>
+    <p class="hook" data-t="h_hook"></p>
+   </div>
+   <div>
+    <p class="lead" data-t="h_lead"></p>
+    <div class="cta-row"><a class="btn" href="#contact" data-t="h_cta1"></a><a class="btn ghost" href="#how" data-t="h_cta2"></a></div>
+   </div>
+  </div>
+
+  <div class="rot" id="rot">
+   <div class="rothead">
+    <p data-t="rot_cap"></p>
+    <div class="seg" role="group" data-ta="a_day">
+     <button type="button" data-m="off" aria-pressed="true" data-t="rot_off"></button>
+     <button type="button" data-m="on" aria-pressed="false" data-t="rot_on"></button>
+    </div>
+   </div>
+   <div class="axis" aria-hidden="true"><span data-t="ax_sector"></span><div class="ticks" id="ticks"></div><span style="text-align:right" data-t="ax_dep"></span></div>
+   <div id="legs"></div>
+   <div class="rotfoot"><p class="verdict" id="verdict"></p><small data-t="rot_key"></small></div>
+  </div>
+
+  <div class="stats">
+   <div><b data-t="st1b"></b><p data-t="st1"></p></div>
+   <div><b data-t="st2b"></b><p data-t="st2"></p></div>
+   <div><b data-t="st3b"></b><p data-t="st3"></p></div>
+   <div><b data-t="st4b"></b><p data-t="st4"></p></div>
+  </div>
+  <p class="srcnote" data-t="srcnote"></p>
+ </div>
+</section>
+
+<section class="band" id="problem">
+ <div class="wrap two">
+  <div>
+   <p class="kick" data-t="p_kick"></p>
+   <h2 data-t="p_h2"></h2>
+   <p class="lead" data-t="p_lead"></p>
+   <div class="gap">
+    <div><b data-t="g1b"></b><p data-t="g1p"></p></div>
+    <div><b data-t="g2b"></b><p data-t="g2p"></p></div>
+    <div><b data-t="g3b"></b><p data-t="g3p"></p></div>
+   </div>
+  </div>
+  <div class="hub">
+   <h3 data-t="hub_h"></h3>
+   <div id="hubrows"></div>
+   <p class="note" data-t="hub_note"></p>
+  </div>
+ </div>
+ <div class="wrap cmp">
+  <h3 style="font-size:24px;margin-bottom:16px" data-t="cmp_h"></h3>
+  <div class="scroll"><table class="stack"><thead><tr><th></th><th data-t="cmp_a"></th><th data-t="cmp_b"></th></tr></thead><tbody id="cmp"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band soft" id="how">
+ <div class="wrap">
+  <p class="kick" data-t="w_kick"></p>
+  <h2 data-t="w_h2"></h2>
+  <p class="lead" data-t="w_lead"></p>
+  <div class="flow">
+   <div class="stations" id="stations"><div class="token" id="token"></div></div>
+   <div class="steps" id="steps"></div>
+   <div class="flowbar"><p id="flowcap"></p><button class="btn" type="button" id="play"></button></div>
+  </div>
+  <div class="principles">
+   <div><b data-t="pr1b"></b><p data-t="pr1"></p></div>
+   <div><b data-t="pr2b"></b><p data-t="pr2"></p></div>
+   <div><b data-t="pr3b"></b><p data-t="pr3"></p></div>
+   <div><b data-t="pr4b"></b><p data-t="pr4"></p></div>
+  </div>
+  <h3 style="font-size:22px;margin-top:56px" data-t="fit_h"></h3>
+  <p class="lead" style="margin-top:8px" data-t="fit"></p>
+  <div class="chips" id="chips"></div>
+ </div>
+</section>
+
+<section class="band" id="day">
+ <div class="wrap">
+  <p class="kick" data-t="d_kick"></p>
+  <h2 data-t="d_h2"></h2>
+  <p class="lead" data-t="d_lead"></p>
+  <div class="day">
+   <div class="events"><div class="dayline" id="dayline" aria-hidden="true"></div><div class="first" id="evlist"></div></div>
+   <div class="card" id="card" aria-live="polite"></div>
+  </div>
+  <p class="disclaim" data-t="d_disc"></p>
+  <h3 style="font-size:24px;margin-top:64px" data-t="ag_h"></h3>
+  <div class="agents" id="agents"></div>
+ </div>
+</section>
+
+<section class="band soft" id="benefits">
+ <div class="wrap">
+  <p class="kick" data-t="b_kick"></p>
+  <h2 data-t="b_h2"></h2>
+  <p class="lead" data-t="b_lead"></p>
+  <div class="roles" id="roles"></div>
+  <div class="calc">
+   <div class="ctrl">
+    <h3 data-t="c_h"></h3>
+    <label for="fleet"><span><span data-t="c_fleet"></span> <output id="o-fleet"></output></span><input id="fleet" type="range" min="10" max="200" step="5" value="50"></label>
+    <label for="sect"><span><span data-t="c_sect"></span> <output id="o-sect"></output></span><input id="sect" type="range" min="2" max="8" step="1" value="5"></label>
+    <label for="mins"><span><span data-t="c_mins"></span> <output id="o-mins"></output></span><input id="mins" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+    <p style="font-size:14px;color:var(--ink2)"><span data-t="c_pre"></span> <button type="button" class="tag" data-p="30,6,1" data-t="pre1"></button> <button type="button" class="tag" data-p="50,5,1" data-t="pre2"></button> <button type="button" class="tag" data-p="120,4,0.5" data-t="pre3"></button></p>
+   </div>
+   <div class="res" aria-live="polite">
+    <div><small data-t="c_res"></small><div class="big" id="big"></div></div>
+    <div class="bars" id="bars"></div>
+    <p id="worked"></p>
+    <small data-t="c_foot"></small>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="compliance">
+ <div class="wrap">
+  <p class="kick" data-t="k_kick"></p>
+  <h2 data-t="k_h2"></h2>
+  <p class="lead" data-t="k_lead"></p>
+  <div class="comp" id="comp"></div>
+  <div class="govline"><p data-t="gv1"></p><p data-t="gv2"></p><p data-t="gv3"></p><p data-t="gv4"></p></div>
+  <p class="legalnote" data-t="k_legal"></p>
+ </div>
+</section>
+
+<section class="band dark" id="partners">
+ <div class="wrap">
+  <p class="kick" data-t="s_kick"></p>
+  <h2 data-t="s_h2"></h2>
+  <p class="lead" data-t="s_lead"></p>
+  <div class="pways">
+   <div><b data-t="pw1b"></b><p data-t="pw1"></p></div>
+   <div><b data-t="pw2b"></b><p data-t="pw2"></p></div>
+   <div><b data-t="pw3b"></b><p data-t="pw3"></p></div>
+  </div>
+  <div class="plist">
+   <div><h3 data-t="pg_h"></h3><ul class="ticks2" data-tl="pg"></ul></div>
+   <div><h3 data-t="pl_h"></h3><ul class="ticks2" data-tl="pl"></ul></div>
+  </div>
+  <div class="cta-row" style="margin-top:36px"><a class="btn" href="#contact" data-aud="partner" data-t="s_cta"></a></div>
+ </div>
+</section>
+
+<section class="band" id="pilot">
+ <div class="wrap">
+  <p class="kick" data-t="pi_kick"></p>
+  <h2 data-t="pi_h2"></h2>
+  <div class="phases">
+   <div><small data-t="ph1s"></small><b data-t="ph1b"></b><p data-t="ph1"></p></div>
+   <div><small data-t="ph2s"></small><b data-t="ph2b"></b><p data-t="ph2"></p></div>
+   <div><small data-t="ph3s"></small><b data-t="ph3b"></b><p data-t="ph3"></p></div>
+  </div>
+  <div class="plist">
+   <div><h3 data-t="ms_h"></h3><ul class="ticks2" data-tl="ms"></ul></div>
+   <div><h3 data-t="nd_h"></h3><ul class="ticks2" data-tl="nd"></ul></div>
+  </div>
+  <h3 style="font-size:24px;margin-top:64px;margin-bottom:8px" data-t="faq_h"></h3>
+  <div id="faq"></div>
+ </div>
+</section>
+
+<section class="band dark" id="contact">
+ <div class="wrap contact">
+  <div>
+   <p class="kick" data-t="ct_kick"></p>
+   <h2 data-t="ct_h2"></h2>
+   <p class="lead" data-t="ct_lead"></p>
+   <p class="direct"><b>Nuno Esculcas</b><span data-t="ct_role"></span><br><a href="mailto:nuno.esculcas@outlook.com">nuno.esculcas@outlook.com</a></p>
+  </div>
+  <form id="form" novalidate>
+   <div class="full aud" role="radiogroup" data-ta="a_iam">
+    <label><input type="radio" name="aud" value="0" checked> <span data-t="aud0"></span></label>
+    <label><input type="radio" name="aud" value="1"> <span data-t="aud1"></span></label>
+    <label><input type="radio" name="aud" value="2"> <span data-t="aud2"></span></label>
+   </div>
+   <label><span data-t="f_name"></span><input id="f-name" required autocomplete="name"></label>
+   <label><span data-t="f_email"></span><input id="f-email" type="email" required autocomplete="email"></label>
+   <label><span data-t="f_co"></span><input id="f-co" autocomplete="organization"></label>
+   <label><span data-t="f_role"></span><input id="f-role" data-tp="ph_role"></label>
+   <label><span data-t="f_fleet"></span><input id="f-fleet" inputmode="numeric" placeholder="50"></label>
+   <label><span data-t="f_hub"></span><input id="f-hub" data-tp="ph_hub"></label>
+   <label class="full"><span data-t="f_want"></span><select id="f-want"></select></label>
+   <label class="full"><span data-t="f_msg"></span><textarea id="f-msg"></textarea></label>
+   <div class="full"><button class="btn" type="submit" data-t="f_go"></button></div>
+   <div class="full" id="sent" hidden></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <div class="frow"><span class="logo"><svg viewBox="0 0 198 74" role="img" aria-label="Wingz"><use href="#wingz"/></svg><span class="prod" style="color:#fff;border-color:#3c3a3b">Ops<b>OTP</b></span></span><span data-t="ft_sol"></span></div>
+  <p data-t="ft_src"></p>
+  <p data-t="ft_kpi"></p>
+  <p data-t="ft_legal"></p>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- copy: English and European Portuguese ---------- */
+const S={en:{
+title:"OpsOTP by Wingz: airline on-time performance",
+a_home:"OpsOTP by Wingz, home",a_sections:"Sections",a_lang:"Language",a_day:"Choose the day",a_iam:"I am",th_dark:"Switch to dark mode",th_light:"Switch to light mode",
+n_why:"Why now",n_how:"How it works",n_sim:"Simulation",n_ben:"Benefits",n_comp:"Compliance",n_part:"Partners",n_pilot:"Pilot",nav_cta:"Book a demo",nav_cta_s:"Demo",
+h_kick:"OpsOTP by Wingz · Airline on-time performance",
+h_h1:"Act on the delay <span>before it travels.</span>",
+h_hook:"18:35. <b>Already late.</b> It just doesn't know it yet.",
+h_lead:"Nearly half of Europe's delay minutes are knock-on delay: a morning problem rerun on every later flight of the same aircraft, crew and passengers. OpsOTP joins the data your operation already has, predicts which delays will travel, and puts a governed recommendation in front of the right person while there is still time to act.",
+h_cta1:"See a live OCC day in 20 minutes",h_cta2:"How it works",
+rot_cap:"One aircraft, one day. Illustrative rotation, DemoAir (fictional). A 12-minute problem at 07:00.",
+rot_off:"Report-only day",rot_on:"With OpsOTP",ax_sector:"Sector",ax_dep:"At departure",rot_key:"Hatched: minutes late. Dashed: the schedule.",
+v_on:"With OpsOTP: <span>the 18:35 leaves on time.</span> Absorbed by the third sector.",v_off:"Report-only: the 18:35 leaves <span style=\"color:#fff\">26 minutes late.</span> Nobody saw it coming.",
+ontime:"On time",act:"07:20 turnaround action",
+st1b:"14.6 min",st1:"average all-causes delay per departing flight in Europe, 2025",st2b:"46%",st2:"of delay minutes were knock-on (reactionary) delay, 2024",st3b:"1 in 4",st3:"European arrivals more than 15 minutes late, 2025",st4b:"€166",st4:"cost of one minute of delay at the gate, network effect included",
+srcnote:"Sources: EUROCONTROL 2025 review and CODA 2024; EUROCONTROL Standard Inputs, 2022 prices. Full list at the foot of the page.",
+p_kick:"Why now",p_h2:"Delay is not an event. It is a chain.",
+p_lead:"Punctuality in Europe improved in 2025, yet reactionary delay was still the single largest delay reason. Every minute that leaks from one sector into the next is paid again: by the next flight, the next crew, the next connection and the customer who misses it.",
+g1b:"Reports explain yesterday.",g1p:"D0, D3 and D15, A0, A3 and A15, delay causes and completion factor are essential, and most airlines already have them. They arrive the next morning.",
+g2b:"Decisions happen in minutes.",g2p:"A late fuel bowser at 07:05 decides the 18:35. The window to protect the day is the first turnaround, not the monthly review.",
+g3b:"The data is already there, in silos.",g3p:"Ops control, movement messages, turnaround apps, maintenance, crew, slots and weather each see part of the chain. Nobody sees the chain.",
+hub_h:"What one late morning does to a hub",hub_note:"A real hub day measured by our ops reporting, April 2019. North Atlantic hub carrier, anonymised. Cyan line: the airline's target.",
+cmp_h:"Your morning call, today and with OpsOTP",cmp_a:"Report-only operation",cmp_b:"With OpsOTP",cmp_la:"Today",
+w_kick:"How it works",w_h2:"See. Predict. Act. Learn. From event to decision in one flow.",w_lead:"Follow one real-world event through OpsOTP: a fuel bowser that is not at the stand at 07:05. Press play, or pick any step.",
+flowcap:"Illustrative trace, DemoAir (fictional). Times in local hub time.",play:"Play the event",pause:"Pause",
+pr1b:"Read first",pr1:"Read-only access to your systems in the pilot. Nothing is written back without a person.",pr2b:"API-led",pr2:"One System API per source on MuleSoft. The APIs stay with the airline and are reusable.",pr3b:"One record",pr3:"Every event lands on one record per flight leg, linked to its aircraft, crew and connections.",pr4b:"Governed",pr4:"Five agents propose, named people decide, every step is logged.",
+fit_h:"Works with what you already run",fit:"OpsOTP is an integration and decision layer, not another ops control system. It reads from the sources below and gives your analytics and benchmarking tools cleaner data back.",
+d_kick:"Simulation",d_h2:"A day in the OCC. You decide.",d_lead:"Four disruptions on one simulated day. Pick one to see what OpsOTP saw, what the agent proposed and who decides. This is the scenario of our 20-minute live demo.",
+d_disc:"Illustrative day, DemoAir (fictional). Figures are simulated to show the workflow, not results from a live operation.",
+saw:"OpsOTP saw",whodec:"Who decides",agent:"Agent",rec:"Recommended",opt:"Option",approve:"Approve as",approved:"Approved and logged",barnote:"Bar: share of downstream delay protected, simulated.",
+ag_h:"Five agents, five named human deciders",decides:"Decides",
+b_kick:"Airline benefits",b_h2:"One minute per flight is worth millions.",b_lead:"Fewer reruns of the same problem means better punctuality, protected connections and lower cost, without replacing the systems your teams trust.",
+c_h:"What is a minute worth to you?",c_fleet:"Fleet size",c_sect:"Sectors per aircraft per day",c_mins:"Delay avoided per flight",c_pre:"Presets:",pre1:"Regional",pre2:"Network",pre3:"Hub carrier",
+c_res:"Indicative value a year, all delays at €166 a minute",c_all:"All delays, €166",c_short:"Short delays, €45",aircraft:"aircraft",
+c_foot:"Cost per minute from EUROCONTROL Standard Inputs (2022 prices); the higher value includes the network effect. Indicative only, not a guarantee of savings. We size it on your own data in the pilot.",
+k_kick:"Compliance and governance",k_h2:"Built for a regulated operation.",k_lead:"OpsOTP is designed so that every recommendation is explainable, every decision has a name, and your data stays under your rules. It supports the frameworks your teams already answer to.",
+gv1:"No agent moves an aircraft, a crew or a passenger on its own.",gv2:"Autonomy limits are set per agent by your OCC and safety teams.",gv3:"Your safety, crew and regulatory rules always override a recommendation.",gv4:"Advisory mode in the pilot; any change of mode is your decision.",
+k_legal:"OpsOTP supports, and does not replace, the airline's own compliance processes. Nothing on this page is legal advice: regulatory obligations and their interpretation remain with the airline and its advisers. Wingz acts as technology and implementation provider.",
+s_kick:"For system integrators",s_h2:"Bring OpsOTP to the airlines you serve.",s_lead:"OpsOTP is delivered on API-led integration, so partners with MuleSoft and airline operations experience can take it to their clients with a proven pilot path and reusable building blocks.",
+pw1b:"Introduce",pw1:"You know an airline whose punctuality hurts. Bring us in for the 20-minute demo and the technical session, and stay close to the account.",
+pw2b:"Co-deliver",pw2:"Your team builds and runs the System APIs for your client's sources alongside ours, inside the 12-week pilot plan.",
+pw3b:"Run the estate",pw3:"Where the airline runs MuleSoft with you, the OpsOTP APIs deploy to that estate under its governance and stay airline assets.",
+pg_h:"What partners get",pg:["A demo environment on a simulated airline day","The 12-week pilot playbook and success measures","Reference source mappings for the nine source families","Joint account planning for named airlines"],
+pl_h:"What we look for",pl:["MuleSoft delivery teams with Anypoint Platform experience","Knowledge of airline ops data: schedules, movement messages, A-CDM","Relationships with airline IT, OCC or ground operations","Change management for operations control teams"],
+s_cta:"Talk partnership",
+pi_kick:"How to start",pi_h2:"A 90-day pilot at one hub.",
+ph1s:"Weeks 1 to 4",ph1b:"Connect",ph1:"Core feeds connected, one record per flight, Ops Report KPIs on a live feed, 12-month baseline agreed.",
+ph2s:"Weeks 5 to 8",ph2b:"Predict in shadow",ph2:"Departure and arrival predictions run beside your OCC on every rotation, scored against what happened.",
+ph3s:"Weeks 9 to 12",ph3b:"Act in advisory",ph3:"Agents recommend live, your team decides, every decision logged. Go or no-go at week 12.",
+ms_h:"How we measure success",ms:["Reactionary minutes per flight against your 12-month baseline","Departure time accuracy at T-60","Time from alert to decision in the OCC","Agreement between proposed and final delay codes"],
+nd_h:"What we need from you",nd:["One hub and an OCC sponsor","Read access to the data feeds you already have","A named data owner for each feed","A few hours a week from a duty manager"],
+faq_h:"Questions we are asked",
+ct_kick:"Contact",ct_h2:"Talk to the team that built it.",ct_lead:"Airlines: see a live OCC day in 20 minutes, with a defect, an ATFM slot, a late fuel bowser and a thunderstorm. IT and integration teams: ask for the two-hour technical session. Partners: tell us about your airline clients.",
+ct_role:"OpsOTP programme, Wingz",aud0:"Airline",aud1:"System integrator",aud2:"Other",
+f_name:"Name",f_email:"Work email",f_co:"Company",f_role:"Role",f_fleet:"Fleet size",f_hub:"Main hub",f_want:"I would like",f_msg:"Anything we should know",f_go:"Prepare my request",ph_role:"Head of OCC",ph_hub:"IATA code",
+want:["A 20-minute live demo","The two-hour technical session","To discuss a 90-day pilot","To discuss a partnership"],
+f_err:"Please add your name and a valid work email.",f_ok:"<b>Your request is ready.</b> <a href=\"{h}\">Open it in your email app</a> and press send. If nothing opens, email <b>nuno.esculcas@outlook.com</b> with the details below.",
+m:["I am","Name","Email","Company","Role","Fleet size","Main hub","Request"],
+ft_sol:"OpsOTP is a Wingz solution. © 2026 Wingz.",
+ft_src:"<b>Sources.</b> EUROCONTROL, European Aviation Overview, 2025 review (23 Jan 2026): 14.6 min average all-causes departure delay per flight (17.5 in 2024), reactionary delay dominant and down 19%, 70.1% departures and 76.1% arrivals within 15 minutes. EUROCONTROL CODA, All-Causes Delay to Air Transport in Europe, 2024: reactionary share 46%. EUROCONTROL, Standard Inputs for Cost-Benefit Analyses (2022 prices): €166 a minute all delays including network effect, €45 a minute short delays. Hub day: Wingz ops reporting, April 2019, anonymised. DemoAir is a fictional airline.",
+ft_kpi:"Also by Wingz: <a href=\"https://opskpi.com/?utm_source=opsotp&amp;utm_medium=referral\">OpsKPI</a>, fuel efficiency for airline operations.",
+ft_legal:"EUROCONTROL, IATA, EASA and ICAO are not parties to this offer. MuleSoft and Anypoint are trademarks of Salesforce, Inc. Figures are indicative."
+},pt:{
+title:"OpsOTP by Wingz: pontualidade para companhias aéreas",
+a_home:"OpsOTP by Wingz, início",a_sections:"Secções",a_lang:"Idioma",a_day:"Escolha o dia",a_iam:"Sou",th_dark:"Mudar para modo escuro",th_light:"Mudar para modo claro",
+n_why:"Porquê agora",n_how:"Como funciona",n_sim:"Simulação",n_ben:"Benefícios",n_comp:"Conformidade",n_part:"Parceiros",n_pilot:"Piloto",nav_cta:"Pedir demonstração",nav_cta_s:"Demo",
+h_kick:"OpsOTP by Wingz · Pontualidade para companhias aéreas",
+h_h1:"Trave o atraso <span>antes que ele viaje.</span>",
+h_hook:"18:35. <b>Já está atrasado.</b> Só ainda não o sabe.",
+h_lead:"Quase metade dos minutos de atraso na Europa são atraso em cadeia: um problema da manhã que se repete em cada voo seguinte do mesmo avião, da mesma tripulação e dos mesmos passageiros. O OpsOTP junta os dados que a sua operação já tem, prevê que atrasos se vão propagar e coloca uma recomendação controlada à frente da pessoa certa, enquanto ainda há tempo para agir.",
+h_cta1:"Veja um dia de OCC ao vivo em 20 minutos",h_cta2:"Como funciona",
+rot_cap:"Um avião, um dia. Rotação ilustrativa, DemoAir (fictícia). Um problema de 12 minutos às 07:00.",
+rot_off:"Dia só com relatórios",rot_on:"Com OpsOTP",ax_sector:"Setor",ax_dep:"À partida",rot_key:"Riscado: minutos de atraso. Tracejado: o horário.",
+v_on:"Com OpsOTP: <span>o voo das 18:35 parte a horas.</span> Absorvido no terceiro setor.",v_off:"Só com relatórios: o voo das 18:35 parte <span style=\"color:#fff\">26 minutos atrasado.</span> Ninguém o viu chegar.",
+ontime:"A horas",act:"07:20 ação no turnaround",
+st1b:"14,6 min",st1:"atraso médio por voo à partida na Europa, todas as causas, 2025",st2b:"46%",st2:"dos minutos de atraso foram atraso em cadeia (reacionário), 2024",st3b:"1 em 4",st3:"chegadas na Europa com mais de 15 minutos de atraso, 2025",st4b:"166 €",st4:"custo de um minuto de atraso na porta, incluindo o efeito de rede",
+srcnote:"Fontes: revisão EUROCONTROL de 2025 e CODA 2024; EUROCONTROL Standard Inputs, preços de 2022. Lista completa no rodapé da página.",
+p_kick:"Porquê agora",p_h2:"O atraso não é um evento. É uma cadeia.",
+p_lead:"A pontualidade na Europa melhorou em 2025, mas o atraso reacionário continuou a ser a principal causa de atraso. Cada minuto que passa de um setor para o seguinte volta a ser pago: pelo voo seguinte, pela tripulação seguinte, pela ligação seguinte e pelo cliente que a perde.",
+g1b:"Os relatórios explicam o dia de ontem.",g1p:"D0, D3 e D15, A0, A3 e A15, causas de atraso e taxa de realização são essenciais, e a maioria das companhias já os tem. Chegam na manhã seguinte.",
+g2b:"As decisões tomam-se em minutos.",g2p:"Um camião de combustível atrasado às 07:05 decide o voo das 18:35. A janela para proteger o dia é o primeiro turnaround, não a revisão mensal.",
+g3b:"Os dados já existem, mas em silos.",g3p:"Controlo de operações, mensagens de movimento, aplicações de turnaround, manutenção, tripulações, slots e meteorologia veem cada um uma parte da cadeia. Ninguém vê a cadeia inteira.",
+hub_h:"O que uma manhã atrasada faz a um hub",hub_note:"Um dia real num hub, medido pelos nossos relatórios de operações, abril de 2019. Companhia com hub no Atlântico Norte, anonimizada. Linha azul: a meta da companhia.",
+cmp_h:"A sua reunião da manhã, hoje e com OpsOTP",cmp_a:"Operação só com relatórios",cmp_b:"Com OpsOTP",cmp_la:"Hoje",
+w_kick:"Como funciona",w_h2:"Ver. Prever. Agir. Aprender. Do evento à decisão num só fluxo.",w_lead:"Siga um evento real através do OpsOTP: um camião de combustível que não está no stand às 07:05. Carregue em reproduzir ou escolha qualquer passo.",
+flowcap:"Traço ilustrativo, DemoAir (fictícia). Horas locais do hub.",play:"Reproduzir o evento",pause:"Pausa",
+pr1b:"Primeiro, só leitura",pr1:"Acesso apenas de leitura aos seus sistemas no piloto. Nada é escrito sem uma pessoa.",pr2b:"API-led",pr2:"Uma System API por fonte, em MuleSoft. As APIs ficam com a companhia e são reutilizáveis.",pr3b:"Um só registo",pr3:"Cada evento entra num único registo por etapa de voo, ligado ao avião, à tripulação e às ligações.",pr4b:"Controlado",pr4:"Cinco agentes propõem, pessoas identificadas decidem, cada passo fica registado.",
+fit_h:"Funciona com o que já utiliza",fit:"O OpsOTP é uma camada de integração e decisão, não mais um sistema de controlo de operações. Lê as fontes abaixo e devolve dados mais limpos às suas ferramentas de análise e de benchmarking.",
+d_kick:"Simulação",d_h2:"Um dia no OCC. A decisão é sua.",d_lead:"Quatro perturbações num dia simulado. Escolha uma para ver o que o OpsOTP detetou, o que o agente propôs e quem decide. É o cenário da nossa demonstração ao vivo de 20 minutos.",
+d_disc:"Dia ilustrativo, DemoAir (fictícia). Os valores são simulados para mostrar o fluxo de trabalho, não resultados de uma operação real.",
+saw:"O OpsOTP detetou",whodec:"Quem decide",agent:"Agente",rec:"Recomendada",opt:"Opção",approve:"Aprovar como",approved:"Aprovado e registado",barnote:"Barra: parte do atraso a jusante protegida, simulada.",
+ag_h:"Cinco agentes, cinco decisores humanos identificados",decides:"Decide",
+b_kick:"Benefícios para a companhia",b_h2:"Um minuto por voo vale milhões.",b_lead:"Menos repetições do mesmo problema significam melhor pontualidade, ligações protegidas e menor custo, sem substituir os sistemas em que as suas equipas confiam.",
+c_h:"Quanto vale um minuto para si?",c_fleet:"Dimensão da frota",c_sect:"Setores por avião por dia",c_mins:"Atraso evitado por voo",c_pre:"Exemplos:",pre1:"Regional",pre2:"Rede",pre3:"Companhia com hub",
+c_res:"Valor indicativo por ano, todos os atrasos a 166 € por minuto",c_all:"Todos os atrasos, 166 €",c_short:"Atrasos curtos, 45 €",aircraft:"aviões",
+c_foot:"Custo por minuto segundo os EUROCONTROL Standard Inputs (preços de 2022); o valor mais alto inclui o efeito de rede. Apenas indicativo, não é uma garantia de poupança. Dimensionamos o valor com os seus próprios dados no piloto.",
+k_kick:"Conformidade e governação",k_h2:"Feito para uma operação regulada.",k_lead:"O OpsOTP foi concebido para que cada recomendação seja explicável, cada decisão tenha um nome e os seus dados fiquem sob as suas regras. Apoia os enquadramentos a que as suas equipas já respondem.",
+gv1:"Nenhum agente move um avião, uma tripulação ou um passageiro por si só.",gv2:"Os limites de autonomia são definidos por agente pelas suas equipas de OCC e de segurança.",gv3:"As suas regras de segurança, de tripulação e regulamentares prevalecem sempre sobre uma recomendação.",gv4:"Modo consultivo no piloto; qualquer mudança de modo é uma decisão sua.",
+k_legal:"O OpsOTP apoia, e não substitui, os processos de conformidade da própria companhia. Nada nesta página constitui aconselhamento jurídico: as obrigações regulamentares e a sua interpretação cabem à companhia e aos seus assessores. A Wingz atua como fornecedor de tecnologia e de implementação.",
+s_kick:"Para integradores de sistemas",s_h2:"Leve o OpsOTP às companhias com quem trabalha.",s_lead:"O OpsOTP assenta em integração API-led, pelo que parceiros com experiência em MuleSoft e em operações aéreas o podem levar aos seus clientes, com um caminho de piloto comprovado e componentes reutilizáveis.",
+pw1b:"Apresentar",pw1:"Conhece uma companhia com problemas de pontualidade. Traga-nos para a demonstração de 20 minutos e a sessão técnica, e mantenha-se próximo da conta.",
+pw2b:"Entregar em conjunto",pw2:"A sua equipa constrói e opera as System APIs das fontes do seu cliente, lado a lado com a nossa, dentro do plano de piloto de 12 semanas.",
+pw3b:"Operar a plataforma",pw3:"Quando a companhia opera MuleSoft consigo, as APIs do OpsOTP são instaladas nessa plataforma, sob a sua governação, e ficam ativos da companhia.",
+pg_h:"O que os parceiros recebem",pg:["Um ambiente de demonstração com um dia de operação simulado","O guia do piloto de 12 semanas e as medidas de sucesso","Mapeamentos de referência para as nove famílias de fontes","Planeamento conjunto de contas para companhias identificadas"],
+pl_h:"O que procuramos",pl:["Equipas de entrega MuleSoft com experiência em Anypoint Platform","Conhecimento de dados de operações aéreas: horários, mensagens de movimento, A-CDM","Relações com as equipas de TI, OCC ou operações de solo das companhias","Gestão da mudança para equipas de controlo de operações"],
+s_cta:"Falar de parceria",
+pi_kick:"Como começar",pi_h2:"Um piloto de 90 dias num hub.",
+ph1s:"Semanas 1 a 4",ph1b:"Ligar",ph1:"Fontes principais ligadas, um registo por voo, KPIs do Ops Report em tempo real, linha de base de 12 meses acordada.",
+ph2s:"Semanas 5 a 8",ph2b:"Prever em sombra",ph2:"Previsões de partida e de chegada correm ao lado do seu OCC em cada rotação, avaliadas face ao que aconteceu.",
+ph3s:"Semanas 9 a 12",ph3b:"Agir em modo consultivo",ph3:"Os agentes recomendam em tempo real, a sua equipa decide, cada decisão fica registada. Decisão de avançar ou não na semana 12.",
+ms_h:"Como medimos o sucesso",ms:["Minutos reacionários por voo face à sua linha de base de 12 meses","Precisão da hora de partida a T-60","Tempo entre o alerta e a decisão no OCC","Concordância entre os códigos de atraso propostos e os finais"],
+nd_h:"O que precisamos de si",nd:["Um hub e um patrocinador no OCC","Acesso de leitura às fontes de dados que já tem","Um responsável de dados identificado para cada fonte","Algumas horas por semana de um duty manager"],
+faq_h:"Perguntas frequentes",
+ct_kick:"Contacto",ct_h2:"Fale com a equipa que o construiu.",ct_lead:"Companhias aéreas: veja um dia de OCC ao vivo em 20 minutos, com uma avaria, um slot ATFM, um camião de combustível atrasado e uma trovoada. Equipas de TI e de integração: peçam a sessão técnica de duas horas. Parceiros: falem-nos das companhias com quem trabalham.",
+ct_role:"Programa OpsOTP, Wingz",aud0:"Companhia aérea",aud1:"Integrador de sistemas",aud2:"Outro",
+f_name:"Nome",f_email:"Email profissional",f_co:"Empresa",f_role:"Função",f_fleet:"Dimensão da frota",f_hub:"Hub principal",f_want:"Gostaria de",f_msg:"Algo que devamos saber",f_go:"Preparar o meu pedido",ph_role:"Diretor do OCC",ph_hub:"Código IATA",
+want:["Uma demonstração ao vivo de 20 minutos","A sessão técnica de duas horas","Discutir um piloto de 90 dias","Discutir uma parceria"],
+f_err:"Indique o seu nome e um email profissional válido.",f_ok:"<b>O seu pedido está pronto.</b> <a href=\"{h}\">Abra-o na sua aplicação de email</a> e envie. Se nada abrir, escreva para <b>nuno.esculcas@outlook.com</b> com os dados abaixo.",
+m:["Sou","Nome","Email","Empresa","Função","Dimensão da frota","Hub principal","Pedido"],
+ft_sol:"O OpsOTP é uma solução Wingz. © 2026 Wingz.",
+ft_src:"<b>Fontes.</b> EUROCONTROL, European Aviation Overview, revisão de 2025 (23 jan 2026): atraso médio à partida de 14,6 min por voo, todas as causas (17,5 em 2024), atraso reacionário dominante e a descer 19%, 70,1% das partidas e 76,1% das chegadas até 15 minutos. EUROCONTROL CODA, All-Causes Delay to Air Transport in Europe, 2024: peso do atraso reacionário 46%. EUROCONTROL, Standard Inputs for Cost-Benefit Analyses (preços de 2022): 166 € por minuto para todos os atrasos, incluindo o efeito de rede, 45 € por minuto para atrasos curtos. Dia de hub: relatórios de operações Wingz, abril de 2019, anonimizado. A DemoAir é uma companhia fictícia.",
+ft_kpi:"Também da Wingz: <a href=\"https://opskpi.com/?utm_source=opsotp&amp;utm_medium=referral\">OpsKPI</a>, eficiência de combustível para operações aéreas.",
+ft_legal:"A EUROCONTROL, a IATA, a EASA e a ICAO não são partes desta oferta. MuleSoft e Anypoint são marcas da Salesforce, Inc. Os valores são indicativos."
+}};
+
+const D={en:{
+routes:["HUB to AAA","AAA to HUB","HUB to BBB","BBB to HUB","HUB to CCC"],
+hub:["Departures within 15 min","Arrivals within 15 min","Connections made"],target:"Target",miss:["Transfer passengers who missed their connection","Out of 2,465 that day"],
+cmp:[["You learn a delay will travel","Next morning, in the report","At T-60, with the knock-on minutes"],["Who sees the whole chain","Nobody: each system sees one part","Everyone, on one record per flight"],["Recovery options","Phone calls and experience","Ranked, with cost and passengers protected"],["Delay codes","Typed by hand, disputed later","Proposed with evidence, approved once"],["Learning","Monthly review","Every decision compared with the outcome"]],
+st:[["Your sources","Ops control, movements, A-CDM, DCS, handlers, crew, slots"],["Connect","API-led integration on MuleSoft"],["Flight event hub","One record per flight leg, live rotation"],["Decide","Prediction and five governed agents"],["Your people","OCC, stations, management, systems"]],
+steps:[["Ingest","The handler app reports the fuel bowser is not at the stand. A System API validates the message and turns it into a standard event."],["Correlate","The event is matched to flight DA1105 and to the aircraft, crew and connections of the day."],["Predict","Departure is now expected 14 minutes late, with knock-on on the next two legs and one connection bank at risk."],["Detect","A threshold is crossed: turnaround milestone late, connection at risk. The Turnaround agent is triggered."],["Propose","The agent proposes a second bowser from a nearby stand, with an estimated 9 minutes saved and the evidence behind it."],["Decide","The station lead approves on the station app and calls the fuel supplier. A person decides, every time."],["Record","Off-block 5 minutes late instead of 14. Proposal, decision and outcome are logged; IATA delay code 36 is proposed with evidence."],["Learn","The prediction is scored against what happened. KPIs, root causes and agent accuracy are refreshed for the morning brief."]],
+chips:["Ops control and schedule","Movement messages","A-CDM milestones","Departure control","Turnaround and apron vision","Maintenance","Crew","ATFM slots and weather","12 months of history"],
+ev:[{ttl:"Technical defect",agent:"Delay Watch + Recovery",dec:"Duty manager",saw:"A defect on the first aircraft out. Predicted knock-on on four later sectors of the same tail.",opts:["Commit the standby aircraft to the rotation","Swap tails with a later rotation","Hold and absorb in the schedule"],out:"Standby aircraft committed. The four later sectors are protected and the standby is marked as used for the day."},
+{ttl:"ATFM slot",agent:"Recovery",dec:"Ops controller",saw:"A network regulation gives a late calculated take-off time. Two connection banks downstream.",opts:["Swap tails with a flight that has slack","Request a slot improvement","Wait for the slot"],out:"Tail swap approved. The connection bank at the hub is kept; the slot request runs in parallel."},
+{ttl:"Late fuel bowser",agent:"Turnaround",dec:"Station lead",saw:"Refuelling milestone late on the turn. Predicted departure 14 minutes late, knock-on on two legs.",opts:["Second bowser from a nearby stand","Re-sequence the turn tasks","Accept the delay"],out:"Second bowser dispatched. Off-block 5 minutes late instead of 14; delay code proposed with evidence."},
+{ttl:"Thunderstorms at the hub",agent:"Recovery",dec:"Duty manager",saw:"Weather reduces arrival capacity for two hours. Twelve rotations exposed in the evening bank.",opts:["Protect the rotations with most connecting passengers","Protect the last waves of the day","Thin the schedule evenly"],out:"Duty manager protects the high-connection rotations first. Customer teams get the passenger list at risk early."}],
+ag:[["Delay Watch","Watches every rotation and flags the delays that will travel, with predicted knock-on minutes.","OCC duty manager"],["Turnaround","Tracks ground tasks against the milestone plan, warns on turns at risk and proposes resource moves.","Station or ground ops lead"],["Recovery","Proposes swaps, standby aircraft and slot requests, ranked by knock-on minutes and passengers protected.","Ops controller"],["Delay Coding","Proposes the IATA delay code for each delayed flight, with the evidence behind it.","Delay analyst"],["Morning Brief","Yesterday in one page, today's risks and open actions, ready before the 07:00 call.","VP Operations"]],
+ro:[["VP Operations and COO","Punctuality you can steer","Fewer knock-on minutes, a morning brief with root causes and actions, and one view of the day across stations."],["OCC and duty managers","Time back in the first hour","Delays that will travel are flagged at T-60, with ranked recovery options instead of phone calls."],["Stations and ground handling","Turns protected, not explained","Milestones late are spotted while the aircraft is still on stand, with a proposal the lead can approve in one step."],["Customer and hub control","Connections kept","Passengers at risk are visible early, so connection banks are protected and care starts before the gate."],["Finance","Delay cost you can see","Delay minutes priced by cause and station, and less spend on compensation, care, crew overtime and fuel."],["IT and integration","Assets that stay yours","Reusable APIs on your MuleSoft estate, read-only in the pilot, no rip and replace of the OCC system."]],
+co:[["Regulation (EU) 2024/1689","EU AI Act","Human oversight by design: agents propose, named people decide. Every proposal carries its evidence and every decision is logged with time and user, ready for the airline's own AI risk classification and documentation."],["Regulation (EC) 261/2004","Air passenger rights","Each delay is recorded with its cause, timestamps and evidence, which supports claims handling and the documentation of extraordinary circumstances. Built to adapt as the revision agreed in June 2026 takes effect."],["IATA AHM 730 and 731","Delay codes","Delay codes are proposed with their evidence and approved once, for consistent internal reporting and cleaner data to EUROCONTROL CODA and benchmarking."],["Regulation (EU) 2016/679","GDPR","The pilot works on passenger counts per flight and connection. No personal data is needed. Hosting region, retention and access follow the airline's policies."],["Directive (EU) 2022/2555","NIS2","Air carriers are in scope as a sector of high criticality. OpsOTP uses read-only access, single sign-on, role-based access and an exportable audit log, to fit the airline's supplier security requirements."],["Regulations (EU) 2023/203 and 2022/1645","EASA Part-IS","Documented interfaces, controlled access and full traceability support the airline's information security management, now that Part-IS applies to air operators."]],
+fq:[["Does OpsOTP replace our ops control system?","No. It is an integration and decision layer that reads from your OCC system and the other sources you already run, and gives your teams and tools better information. Your OCC system stays the system of record."],["Do we need MuleSoft?","No. If you run MuleSoft, the APIs deploy to your Anypoint Platform under your governance. If you do not, the integration runs on a dedicated estate operated for you, with the same APIs and the option to take them over."],["Can the agents act on their own?","Not in the pilot. Agents recommend, a named person approves, edits or rejects, and the action is carried out in your own systems. Any change of autonomy is an airline decision, per agent."],["What data do you need, and is personal data involved?","Read access to ops control, movement messages and delay codes at the pilot hub, plus 12 months of history for the baseline. Passenger data is used as counts per flight and connection; no personal data is needed for the pilot."],["How long until we see value?","Ops Report KPIs run on a live feed in the first four weeks. Predictions are scored in shadow from week 5, and agents advise live from week 9, with a go or no-go at week 12."],["We are a system integrator. How do we start?","Use the form below and choose partnership. We start with the demo, then map one of your airline clients to the nine source families together."]]
+},pt:{
+routes:["HUB para AAA","AAA para HUB","HUB para BBB","BBB para HUB","HUB para CCC"],
+hub:["Partidas até 15 min","Chegadas até 15 min","Ligações cumpridas"],target:"Meta",miss:["Passageiros em trânsito que perderam a ligação","De 2465 nesse dia"],
+cmp:[["Sabe que um atraso se vai propagar","Na manhã seguinte, no relatório","A T-60, com os minutos em cadeia"],["Quem vê a cadeia inteira","Ninguém: cada sistema vê uma parte","Todos, num registo por voo"],["Opções de recuperação","Telefonemas e experiência","Ordenadas, com custo e passageiros protegidos"],["Códigos de atraso","Escritos à mão, contestados depois","Propostos com evidência, aprovados uma vez"],["Aprendizagem","Revisão mensal","Cada decisão comparada com o resultado"]],
+st:[["As suas fontes","Controlo de operações, movimentos, A-CDM, DCS, handlers, tripulações, slots"],["Ligar","Integração API-led em MuleSoft"],["Hub de eventos de voo","Um registo por etapa de voo, rotação ao vivo"],["Decidir","Previsão e cinco agentes controlados"],["As suas pessoas","OCC, escalas, gestão, sistemas"]],
+steps:[["Receber","A aplicação do handler indica que o camião de combustível não está no stand. Uma System API valida a mensagem e converte-a num evento normalizado."],["Correlacionar","O evento é associado ao voo DA1105 e ao avião, à tripulação e às ligações do dia."],["Prever","A partida passa a estar prevista com 14 minutos de atraso, com efeito em cadeia nas duas etapas seguintes e um banco de ligações em risco."],["Detetar","É ultrapassado um limiar: marco do turnaround atrasado, ligação em risco. O agente Turnaround é ativado."],["Propor","O agente propõe um segundo camião de um stand próximo, com uma poupança estimada de 9 minutos e a evidência que a sustenta."],["Decidir","O responsável de escala aprova na aplicação da escala e contacta o fornecedor de combustível. Decide sempre uma pessoa."],["Registar","Off-block com 5 minutos de atraso em vez de 14. Proposta, decisão e resultado ficam registados; é proposto o código de atraso IATA 36 com evidência."],["Aprender","A previsão é avaliada face ao que aconteceu. KPIs, causas e precisão dos agentes são atualizados para o briefing da manhã."]],
+chips:["Controlo de operações e horários","Mensagens de movimento","Marcos A-CDM","Controlo de partidas","Turnaround e visão na placa","Manutenção","Tripulações","Slots ATFM e meteorologia","12 meses de histórico"],
+ev:[{ttl:"Avaria técnica",agent:"Delay Watch + Recovery",dec:"Duty manager",saw:"Uma avaria no primeiro avião a partir. Efeito em cadeia previsto em quatro setores seguintes do mesmo avião.",opts:["Afetar o avião de reserva à rotação","Trocar de avião com uma rotação posterior","Manter e absorver no horário"],out:"Avião de reserva afetado. Os quatro setores seguintes ficam protegidos e a reserva fica marcada como usada no dia."},
+{ttl:"Slot ATFM",agent:"Recovery",dec:"Controlador de operações",saw:"Uma regulação de rede atribui uma hora calculada de descolagem tardia. Dois bancos de ligações a jusante.",opts:["Trocar de avião com um voo com folga","Pedir melhoria de slot","Aguardar o slot"],out:"Troca de avião aprovada. O banco de ligações no hub é mantido; o pedido de slot segue em paralelo."},
+{ttl:"Camião de combustível atrasado",agent:"Turnaround",dec:"Responsável de escala",saw:"Marco de abastecimento atrasado no turnaround. Partida prevista com 14 minutos de atraso, efeito em cadeia em duas etapas.",opts:["Segundo camião de um stand próximo","Reordenar as tarefas do turnaround","Aceitar o atraso"],out:"Segundo camião enviado. Off-block com 5 minutos de atraso em vez de 14; código de atraso proposto com evidência."},
+{ttl:"Trovoadas no hub",agent:"Recovery",dec:"Duty manager",saw:"A meteorologia reduz a capacidade de chegadas durante duas horas. Doze rotações expostas no banco da noite.",opts:["Proteger as rotações com mais passageiros em ligação","Proteger as últimas vagas do dia","Reduzir o horário de forma uniforme"],out:"O duty manager protege primeiro as rotações com mais ligações. As equipas de cliente recebem cedo a lista de passageiros em risco."}],
+ag:[["Delay Watch","Acompanha cada rotação e assinala os atrasos que se vão propagar, com os minutos em cadeia previstos.","Duty manager do OCC"],["Turnaround","Segue as tarefas de solo face ao plano de marcos, alerta para turnarounds em risco e propõe a mudança de recursos.","Responsável de escala ou de operações de solo"],["Recovery","Propõe trocas de avião, aviões de reserva e pedidos de slot, ordenados por minutos em cadeia e passageiros protegidos.","Controlador de operações"],["Delay Coding","Propõe o código de atraso IATA de cada voo atrasado, com a evidência que o sustenta.","Analista de atrasos"],["Morning Brief","O dia de ontem numa página, os riscos de hoje e as ações em aberto, prontos antes da reunião das 07:00.","VP de Operações"]],
+ro:[["VP de Operações e COO","Pontualidade que pode dirigir","Menos minutos em cadeia, um briefing da manhã com causas e ações, e uma visão única do dia em todas as escalas."],["OCC e duty managers","Tempo recuperado na primeira hora","Os atrasos que se vão propagar são assinalados a T-60, com opções de recuperação ordenadas em vez de telefonemas."],["Escalas e assistência em escala","Turnarounds protegidos, não justificados","Os marcos atrasados são detetados com o avião ainda no stand, com uma proposta que o responsável aprova num só passo."],["Cliente e controlo do hub","Ligações mantidas","Os passageiros em risco ficam visíveis cedo, os bancos de ligações são protegidos e a assistência começa antes da porta."],["Finanças","O custo do atraso à vista","Minutos de atraso valorizados por causa e escala, e menos gastos em compensações, assistência, horas extra de tripulação e combustível."],["TI e integração","Ativos que continuam seus","APIs reutilizáveis na sua plataforma MuleSoft, só leitura no piloto, sem substituir o sistema do OCC."]],
+co:[["Regulamento (UE) 2024/1689","Regulamento Europeu da IA","Supervisão humana desde a conceção: os agentes propõem, pessoas identificadas decidem. Cada proposta traz a sua evidência e cada decisão fica registada com hora e utilizador, pronta para a classificação de risco e a documentação da própria companhia."],["Regulamento (CE) 261/2004","Direitos dos passageiros","Cada atraso fica registado com a causa, as horas e a evidência, o que apoia a gestão de reclamações e a documentação de circunstâncias extraordinárias. Preparado para se adaptar quando a revisão acordada em junho de 2026 entrar em vigor."],["IATA AHM 730 e 731","Códigos de atraso","Os códigos de atraso são propostos com a sua evidência e aprovados uma vez, para relatórios internos consistentes e dados mais limpos para o EUROCONTROL CODA e benchmarking."],["Regulamento (UE) 2016/679","RGPD","O piloto trabalha com contagens de passageiros por voo e por ligação. Não são necessários dados pessoais. Região de alojamento, retenção e acessos seguem as políticas da companhia."],["Diretiva (UE) 2022/2555","NIS2","As transportadoras aéreas estão abrangidas como setor de elevada criticidade. O OpsOTP usa acesso só de leitura, autenticação única, acessos por função e um registo de auditoria exportável, de acordo com os requisitos de segurança da companhia para fornecedores."],["Regulamentos (UE) 2023/203 e 2022/1645","EASA Part-IS","Interfaces documentadas, acessos controlados e rastreabilidade total apoiam a gestão da segurança da informação da companhia, agora que a Part-IS se aplica aos operadores aéreos."]],
+fq:[["O OpsOTP substitui o nosso sistema de controlo de operações?","Não. É uma camada de integração e decisão que lê o seu sistema de OCC e as outras fontes que já utiliza, e dá melhor informação às suas equipas e ferramentas. O seu sistema de OCC continua a ser o sistema de registo."],["Precisamos de MuleSoft?","Não. Se utiliza MuleSoft, as APIs são instaladas na sua Anypoint Platform, sob a sua governação. Se não utiliza, a integração corre numa plataforma dedicada operada para si, com as mesmas APIs e a opção de as assumir."],["Os agentes podem agir sozinhos?","Não no piloto. Os agentes recomendam, uma pessoa identificada aprova, altera ou rejeita, e a ação é executada nos seus próprios sistemas. Qualquer mudança de autonomia é uma decisão da companhia, agente a agente."],["De que dados precisam, e há dados pessoais envolvidos?","Acesso de leitura ao controlo de operações, às mensagens de movimento e aos códigos de atraso no hub do piloto, mais 12 meses de histórico para a linha de base. Os dados de passageiros são usados como contagens por voo e por ligação; não são necessários dados pessoais no piloto."],["Quanto tempo até vermos valor?","Os KPIs do Ops Report ficam em tempo real nas primeiras quatro semanas. As previsões são avaliadas em sombra a partir da semana 5 e os agentes aconselham ao vivo a partir da semana 9, com decisão de avançar ou não na semana 12."],["Somos um integrador de sistemas. Como começamos?","Use o formulário abaixo e escolha parceria. Começamos pela demonstração e depois mapeamos juntos uma das companhias com quem trabalha nas nove famílias de fontes."]]
+}};
+
+let L='en';
+const t=k=>S[L][k]??S.en[k];
+const nf=(v,d)=>v.toLocaleString(L=='pt'?'pt-PT':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmn=m=>nf(m,m%1?(m*4%2?2:1):0);
+
+/* ---------- theme: light by default ---------- */
+function setTheme(th){
+ document.documentElement.dataset.theme=th;store.set('opsotp-theme',th);
+ const b=$('#themebtn');b.dataset.th=th;b.setAttribute('aria-label',th=='dark'?t('th_light'):t('th_dark'));b.title=b.getAttribute('aria-label');
+}
+$('#themebtn').onclick=()=>setTheme($('#themebtn').dataset.th=='dark'?'light':'dark');
+
+/* ---------- hero rotation ---------- */
+const T0=390,T1=1290,BLK=125,FL=["DA1101","DA1102","DA1103","DA1104","DA1105"],DEP=[420,580,740,930,1115];
+const OFF=[12,15,19,22,26],ON=[12,6,0,0,0];
+const pc=m=>((m-T0)/(T1-T0)*100).toFixed(2)+'%';
+$('#ticks').innerHTML=[420,540,660,780,900,1020,1140,1260].map(m=>`<span style="left:${pc(m)}">${hm(m)}</span>`).join('');
+let mode='off',touched=false;
+function drawLegs(){
+ $('#legs').innerHTML=DEP.map((d,i)=>`<div class="leg"><div class="id"><b>${hm(d)}</b> <span>${FL[i]} · ${D[L].routes[i]}</span></div><div class="track"><div class="sch" style="left:${pc(d)};width:${(BLK/(T1-T0)*100).toFixed(2)}%"></div><div class="late"></div><div class="blk"></div>${i==0?`<div class="act" style="left:${pc(440)}"><i>${t('act')}</i></div>`:''}</div><div class="dv"></div></div>`).join('');
+ setMode(mode);
+}
+function setMode(m){
+ mode=m;const d=m=='on'?ON:OFF;
+ $('#rot').classList.toggle('on',m=='on');
+ $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
+ $$('.leg').forEach((el,i)=>{
+  const s=DEP[i],w=BLK/(T1-T0)*100;
+  el.querySelector('.late').style.cssText=`left:${pc(s)};width:${(d[i]/(T1-T0)*100).toFixed(2)}%`;
+  const b=el.querySelector('.blk');b.style.left=pc(s+d[i]);b.style.width=w.toFixed(2)+'%';
+  const v=el.querySelector('.dv');v.textContent=d[i]?'+'+d[i]+' min':t('ontime');v.classList.toggle('ok',!d[i]);
+ });
+ $('#verdict').innerHTML=m=='on'?t('v_on'):t('v_off');
+}
+$$('.seg button').forEach(b=>b.onclick=()=>{touched=true;setMode(b.dataset.m)});
+
+/* ---------- flow ---------- */
+const ICON=['<path d="M4 6h16M4 12h16M4 18h16"/>','<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>','<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/>','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'];
+const STT=[["07:05:00",1],["07:05:02",2],["07:05:04",3],["07:05:04",3],["07:05:05",3],["07:06:30",4],["07:31:00",2],["07:31:00",2]];
+let cur=-1,timer=null;
+function drawFlow(){
+ $$('#stations .st').forEach(e=>e.remove());
+ $('#stations').insertAdjacentHTML('beforeend',D[L].st.map((s,i)=>`<div class="st"><div class="dot"><svg viewBox="0 0 24 24">${ICON[i]}</svg></div><b>${s[0]}</b><small>${s[1]}</small></div>`).join(''));
+ $('#steps').innerHTML=D[L].steps.map((s,i)=>`<button class="step" type="button" data-i="${i}"><span class="t">${i+1} · ${STT[i][0]}</span><b>${s[0]}</b><p>${s[1]}</p></button>`).join('');
+ $$('.step').forEach(b=>b.onclick=()=>{stop();go(+b.dataset.i)});
+ $('#play').textContent=timer?t('pause'):t('play');
+ go(cur);
+}
+function go(i){
+ cur=i;const st=i<0?0:STT[i][1];
+ $$('.step').forEach((b,j)=>b.setAttribute('aria-current',j==i));
+ $$('.st').forEach((el,j)=>el.classList.toggle('on',j==st));
+ const tgt=$$('.st')[st];if(tgt)$('#token').style.left=(tgt.offsetLeft+tgt.offsetWidth/2)+'px';
+ $('#flowcap').textContent=i<0?t('flowcap'):`${STT[i][0]} · ${D[L].steps[i][0]}: ${D[L].st[st][0]}`;
+}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent=t('play')}
+$('#play').onclick=()=>{if(timer){stop();return}
+ let i=cur>=STT.length-1?-1:cur;if(i<0)i=0;go(i);$('#play').textContent=t('pause');
+ timer=setInterval(()=>{i++;if(i>=STT.length){stop();return}go(i)},reduce?2600:2000)};
+const ro=new ResizeObserver(()=>go(cur));ro.observe($('#stations'));
+
+/* ---------- day sim ---------- */
+const EV=[{t:390,tm:"06:30",flt:"DA1101",code:"IATA 41",bars:[92,61,24]},{t:410,tm:"06:50",flt:"DA1111",code:"IATA 81",bars:[78,55,30]},{t:425,tm:"07:05",flt:"DA1105",code:"IATA 36",bars:[88,46,15]},{t:965,tm:"16:05",flt:"DA1142",code:"IATA 71",bars:[84,63,37]}];
+const D0=330,D1=1260,dp=m=>((m-D0)/(D1-D0)*100).toFixed(1)+'%';
+let sel=2;
+function drawDay(){
+ $('#evlist').innerHTML=EV.map((e,i)=>`<button class="ev" type="button" data-i="${i}"><span class="tm">${e.tm}</span><span><b>${D[L].ev[i].ttl}</b><small>${e.flt} · ${D[L].ev[i].agent}</small></span><span class="code">${e.code}</span></button>`).join('');
+ $$('.ev').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+ pick(sel);
+}
+function pick(i){
+ sel=i;const e=EV[i],x=D[L].ev[i];
+ $('#dayline').innerHTML=[360,600,840,1080].map(m=>`<span style="left:${dp(m)}">${hm(m)}</span>`).join('')+EV.map((v,j)=>`<i class="${j==i?'sel':''}" style="left:${dp(v.t)}"></i>`).join('');
+ $$('.ev').forEach((b,j)=>b.setAttribute('aria-current',j==i));
+ $('#card').innerHTML=`<div class="who"><span class="tag c">${e.tm} · ${e.flt}</span><span class="tag">${e.code}</span><span class="tag">${t('agent')}: ${x.agent}</span></div>
+ <h3>${x.ttl}</h3>
+ <dl><dt>${t('saw')}</dt><dd>${x.saw}</dd><dt>${t('whodec')}</dt><dd>${x.dec}</dd></dl>
+ <div class="opts">${x.opts.map((o,k)=>`<div class="opt${k==0?' best':''}"><div>${o}<div class="meter"><i style="width:${e.bars[k]}%"></i></div></div><em>${k==0?t('rec'):t('opt')+' '+(k+1)}</em></div>`).join('')}</div>
+ <div class="decide"><button class="btn" type="button" id="appr">${t('approve')} ${x.dec.charAt(0).toLowerCase()+x.dec.slice(1)}</button><span style="font-size:13px;color:var(--ink2)">${t('barnote')}</span></div>
+ <div class="outcome" id="outc" hidden>${x.out}</div>`;
+ $('#appr').onclick=()=>{$('#outc').hidden=false;$('#appr').textContent=t('approved');$('#appr').disabled=true};
+}
+
+/* ---------- calculator ---------- */
+const f=$('#fleet'),s=$('#sect'),mi=$('#mins');
+const fm=v=>L=='pt'?nf(v/1e6,1)+' M€':'€'+nf(v/1e6,1)+'m';
+function calc(){
+ const fl=+f.value,se=+s.value,m=+mi.value,flights=fl*se*365,a=flights*m*166,b=flights*m*45;
+ $('#o-fleet').textContent=fl+' '+t('aircraft');$('#o-sect').textContent=se;$('#o-mins').textContent=(m<1?Math.round(m*60)+' s':fmn(m)+' min');
+ $('#big').textContent=fm(a);
+ $('#bars').innerHTML=`<div class="hi"><span>${t('c_all')}</span><i style="width:100%"></i><b>${fm(a)}</b></div><div><span>${t('c_short')}</span><i style="width:${(45/166*100).toFixed(0)}%"></i><b>${fm(b)}</b></div>`;
+ $('#worked').textContent=L=='pt'
+  ?`${fl} aviões × ${se} setores × 365 dias = ${nf(flights,0)} voos por ano, × ${fmn(m)} min evitados por voo × custo por minuto.`
+  :`${fl} aircraft × ${se} sectors × 365 days = ${nf(flights,0)} flights a year, × ${fmn(m)} min avoided per flight × cost per minute.`;
+}
+[f,s,mi].forEach(x=>x.oninput=calc);
+$$('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p.split(',');f.value=p[0];s.value=p[1];mi.value=p[2];calc()});
+
+/* ---------- static sections from data ---------- */
+function drawStatic(){
+ const hub=[[88.9,90],[82.3,90],[75.5,95]];
+ $('#hubrows').innerHTML=hub.map((h,i)=>`<div class="hubrow"><div><b>${D[L].hub[i]}</b><small>${D[L].target} ${h[1]}%</small><div class="bar"><i style="width:${h[0]}%"></i><s style="left:${h[1]}%"></s></div></div><div class="v">${nf(h[0],1)}%</div></div>`).join('')+`<div class="hubrow"><div><b>${D[L].miss[0]}</b><small>${D[L].miss[1]}</small></div><div class="v">605</div></div>`;
+ $('#cmp').innerHTML=D[L].cmp.map(r=>`<tr><td>${r[0]}</td><td data-l="${t('cmp_la')}">${r[1]}</td><td class="us" data-l="${t('cmp_b')}">${r[2]}</td></tr>`).join('');
+ $('#chips').innerHTML=D[L].chips.map(c=>`<span>${c}</span>`).join('');
+ $('#agents').innerHTML=D[L].ag.map(a=>`<div><b>${a[0]}</b><p>${a[1]}</p><span>${t('decides')}: ${a[2]}</span></div>`).join('');
+ $('#roles').innerHTML=D[L].ro.map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b><p>${r[2]}</p></div>`).join('');
+ $('#comp').innerHTML=D[L].co.map(c=>`<div><small>${c[0]}</small><b>${c[1]}</b><p>${c[2]}</p></div>`).join('');
+ $('#faq').innerHTML=D[L].fq.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+ const w=$('#f-want'),wi=w.selectedIndex;w.innerHTML=t('want').map(o=>`<option>${o}</option>`).join('');w.selectedIndex=Math.max(0,wi);
+}
+
+/* ---------- language ---------- */
+function setLang(l){
+ L=l;store.set('opsotp-lang',l);
+ document.documentElement.lang=l=='pt'?'pt-PT':'en';document.title=t('title');
+ $$('[data-t]').forEach(el=>el.innerHTML=t(el.dataset.t));
+ $$('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
+ $$('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
+ $$('[data-tl]').forEach(el=>el.innerHTML=t(el.dataset.tl).map(x=>`<li>${x}</li>`).join(''));
+ $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==l));
+ setTheme(document.documentElement.dataset.theme||'light');
+ drawLegs();drawStatic();drawFlow();drawDay();calc();
+ $('#sent').hidden=true;
+}
+$$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+
+/* ---------- contact ---------- */
+$$('[data-aud=partner]').forEach(a=>a.addEventListener('click',()=>{document.querySelector('input[name=aud][value="1"]').checked=true;$('#f-want').selectedIndex=3}));
+$('#form').onsubmit=e=>{
+ e.preventDefault();
+ const v=id=>$('#'+id).value.trim(),ai=+document.querySelector('input[name=aud]:checked').value,aud=t('aud'+ai),M=t('m');
+ const out=$('#sent');out.hidden=false;
+ if(!v('f-name')||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email'))){out.innerHTML=`<div class="sent">${t('f_err')}</div>`;return}
+ const want=$('#f-want').value;
+ const body=`${M[0]}: ${aud}\n${M[1]}: ${v('f-name')}\n${M[2]}: ${v('f-email')}\n${M[3]}: ${v('f-co')}\n${M[4]}: ${v('f-role')}\n${M[5]}: ${v('f-fleet')}\n${M[6]}: ${v('f-hub')}\n${M[7]}: ${want}\n\n${v('f-msg')}`;
+ const href='mailto:nuno.esculcas@outlook.com?subject='+encodeURIComponent('OpsOTP: '+want+' ('+(v('f-co')||aud)+')')+'&body='+encodeURIComponent(body);
+ out.innerHTML=`<div class="sent">${t('f_ok').replace('{h}',esc(href))}<pre style="white-space:pre-wrap;font:13px/1.5 inherit;margin:10px 0 0;color:#c9cacc">${esc(body)}</pre></div>`;
+};
+
+/* ---------- boot: light theme by default; language from the visitor's choice, else the browser ---------- */
+setTheme(store.get('opsotp-theme')=='dark'?'dark':'light');
+const saved=store.get('opsotp-lang'),forced=window.OPSOTP_LANG;
+setLang(forced=='pt'||forced=='en'?forced:saved=='pt'||saved=='en'?saved:((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en'));
+if(!reduce)setTimeout(()=>{if(!touched)setMode('on')},3200);
+}
+</script>
+</body>
+</html>
